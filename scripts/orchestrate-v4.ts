@@ -1588,6 +1588,7 @@ class TokenOptimizedOrchestrator {
       const { taskId, result } = await Promise.race(executing.values());
       executing.delete(taskId);
       this.results.push(result);
+      this.writeProgress({ status: "running" });
       active--;
 
       if (result.success) {
@@ -1679,6 +1680,7 @@ class TokenOptimizedOrchestrator {
     const promises = tasks.map(task => this.executeTaskWithResilience(task));
     const chunkResults = await Promise.all(promises);
     this.results.push(...chunkResults);
+    this.writeProgress({ status: "running" });
   }
 
   private async executeTaskWithResilience(task: Task): Promise<TaskResult> {
@@ -3215,7 +3217,7 @@ async function main() {
     const swarmId = args[1];
     const logsDir = join(process.env.HOME || "/tmp", ".swarm", "logs");
     const resultsDir = join(process.env.HOME || "/tmp", ".swarm", "results");
-    const progressFile = join(logsDir, `${swarmId}_progress.json`);
+    const progressFile = `/dev/shm/${swarmId}-progress.json`;
     const lockFile = `/dev/shm/${swarmId}.lock`;
     const resultFile = join(resultsDir, `${swarmId}.json`);
 
